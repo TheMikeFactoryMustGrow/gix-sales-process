@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIX Sales Process — R-O-U-T-E Framework</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0e1a; color: #e0e4ef; min-height: 100vh; overflow-x: hidden; }
+
+  .header { text-align: center; padding: 32px 20px 16px; }
+  .header h1 { font-size: 28px; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+  .header h1 span { color: #4fc3f7; }
+  .header p { color: #8892a8; font-size: 14px; margin-top: 6px; }
+
+  /* === MAIN PIPELINE FLOW === */
+  .pipeline { display: flex; align-items: flex-start; justify-content: center; gap: 0; padding: 24px 20px; overflow-x: auto; }
+  .stage-col { display: flex; flex-direction: column; align-items: center; min-width: 190px; max-width: 210px; position: relative; }
+
+  .stage-box { width: 100%; border-radius: 12px; padding: 18px 14px; text-align: center; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; position: relative; }
+  .stage-box:hover { transform: translateY(-4px); }
+  .stage-box h3 { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .stage-box .buyer-q { font-size: 13px; font-style: italic; opacity: 0.85; margin-bottom: 6px; }
+  .stage-box .prob { font-size: 22px; font-weight: 800; }
+  .stage-box .prob-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; }
+
+  .s-lead { background: linear-gradient(135deg, #1a237e 0%, #283593 100%); box-shadow: 0 4px 20px rgba(26,35,126,0.4); }
+  .s-contact { background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%); box-shadow: 0 4px 20px rgba(13,71,161,0.4); }
+  .s-proposing { background: linear-gradient(135deg, #00695c 0%, #00897b 100%); box-shadow: 0 4px 20px rgba(0,105,92,0.4); }
+  .s-negotiating { background: linear-gradient(135deg, #e65100 0%, #f57c00 100%); box-shadow: 0 4px 20px rgba(230,81,0,0.4); }
+  .s-won { background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%); box-shadow: 0 4px 20px rgba(27,94,32,0.4); }
+
+  /* Arrow between stages */
+  .arrow-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 36px; min-width: 50px; }
+  .arrow-line { width: 36px; height: 2px; background: #4fc3f7; position: relative; }
+  .arrow-line::after { content: '▶'; position: absolute; right: -8px; top: -8px; color: #4fc3f7; font-size: 12px; }
+  .gate-label { font-size: 10px; color: #ffab40; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-top: 6px; background: rgba(255,171,64,0.1); padding: 3px 8px; border-radius: 4px; border: 1px solid rgba(255,171,64,0.3); white-space: nowrap; }
+
+  /* Milestones under each stage — FIX #11/17: bump to 12px min */
+  .milestones { width: 100%; margin-top: 12px; }
+  .milestone { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; font-size: 12px; color: #b0b8cc; border-left: 2px solid rgba(79,195,247,0.3); margin-bottom: 4px; line-height: 1.4; }
+  .milestone .step-num { color: #4fc3f7; font-weight: 700; min-width: 18px; font-size: 12px; }
+  .milestone .conf { color: #ffab40; font-size: 10px; font-weight: 600; white-space: nowrap; margin-left: auto; padding-left: 6px; }
+
+  /* === R-O-U-T-E DETAIL SECTION === */
+  .route-section { padding: 40px 20px; max-width: 1100px; margin: 0 auto; }
+  .route-section h2 { text-align: center; font-size: 22px; color: #fff; margin-bottom: 8px; }
+  .route-section h2 span { color: #4fc3f7; }
+  .route-subtitle { text-align: center; color: #8892a8; font-size: 13px; margin-bottom: 28px; }
+
+  .route-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .route-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  /* Mobile title line break */
+  .header h1 .mobile-br { display: none; }
+
+  /* FIX: Mobile — vertical pipeline + proper gate styling */
+  @media (max-width: 600px) {
+    .route-grid { grid-template-columns: 1fr; }
+    .pipeline { flex-direction: column; align-items: center; gap: 0; padding: 24px 16px; }
+    .stage-col { min-width: unset; max-width: 100%; width: 100%; }
+    .arrow-col {
+      transform: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+      min-width: auto;
+      height: auto;
+      justify-content: center;
+      gap: 4px;
+    }
+    .arrow-col .arrow-line { display: none; }
+    .gate-label { font-size: 11px; padding: 5px 14px; margin-top: 0; margin-left: 0; }
+    .gate-label::before { content: '↓  '; }
+    .stage-box { padding: 14px 12px; }
+    .header h1 { font-size: 22px; line-height: 1.3; }
+    .header h1 .mobile-br { display: inline; }
+    .cycle-bar { flex-wrap: wrap; height: auto; }
+    .cycle-seg { flex: none !important; width: 50%; height: 44px; font-size: 10px; white-space: normal; }
+  }
+
+  .route-card { border-radius: 12px; padding: 20px; transition: transform 0.2s; }
+  .route-card:hover { transform: translateY(-3px); }
+  .route-card .letter { font-size: 36px; font-weight: 900; margin-bottom: 4px; }
+  .route-card h4 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .route-card p { font-size: 12.5px; line-height: 1.5; color: #b0b8cc; margin-bottom: 10px; }
+  .route-card .kill { font-size: 11px; color: #ef5350; font-weight: 600; padding: 4px 8px; background: rgba(239,83,80,0.1); border-radius: 4px; border: 1px solid rgba(239,83,80,0.25); display: inline-block; }
+  /* FIX #13: Scoring badge inline on each card */
+  .route-card .score-badge { font-size: 10px; color: #4fc3f7; font-weight: 600; padding: 3px 7px; background: rgba(79,195,247,0.08); border-radius: 4px; border: 1px solid rgba(79,195,247,0.2); display: inline-block; margin-left: 6px; }
+
+  .rc-r { background: linear-gradient(135deg, #1a237e20, #1a237e40); border: 1px solid rgba(26,35,126,0.5); }
+  .rc-r .letter { color: #7986cb; }
+  .rc-o { background: linear-gradient(135deg, #0d47a120, #0d47a140); border: 1px solid rgba(13,71,161,0.5); }
+  .rc-o .letter { color: #64b5f6; }
+  .rc-u { background: linear-gradient(135deg, #00695c20, #00695c40); border: 1px solid rgba(0,105,92,0.5); }
+  .rc-u .letter { color: #4db6ac; }
+  .rc-t { background: linear-gradient(135deg, #4a148c20, #4a148c40); border: 1px solid rgba(74,20,140,0.5); }
+  .rc-t .letter { color: #ce93d8; }
+  .rc-e { background: linear-gradient(135deg, #e6510020, #e6510040); border: 1px solid rgba(230,81,0,0.5); }
+  .rc-e .letter { color: #ffb74d; }
+  .rc-plus { background: linear-gradient(135deg, #1b5e2020, #1b5e2040); border: 1px solid rgba(27,94,32,0.5); }
+  .rc-plus .letter { color: #81c784; }
+
+  /* Scoring rule */
+  .scoring-bar { text-align: center; margin: 32px auto 0; padding: 16px 24px; background: rgba(79,195,247,0.08); border: 1px solid rgba(79,195,247,0.2); border-radius: 10px; max-width: 700px; }
+  .scoring-bar p { font-size: 13px; line-height: 1.6; }
+  .scoring-bar strong { color: #4fc3f7; }
+  .scoring-bar .mandatory { color: #ef5350; font-weight: 700; }
+
+  /* Cycle time section */
+  .cycle-section { padding: 40px 20px; max-width: 900px; margin: 0 auto; }
+  .cycle-section h2 { text-align: center; font-size: 22px; color: #fff; margin-bottom: 24px; }
+  .cycle-bar { display: flex; border-radius: 10px; overflow: hidden; height: 44px; margin-bottom: 12px; }
+  .cycle-seg { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; padding: 0 6px; }
+
+  .target-row { text-align: center; margin-top: 16px; }
+  .target-row .badge { display: inline-block; padding: 8px 20px; background: rgba(76,175,80,0.15); border: 1px solid rgba(76,175,80,0.4); border-radius: 8px; font-size: 14px; font-weight: 700; color: #81c784; }
+  .target-row .vs { display: inline-block; padding: 8px 20px; background: rgba(239,83,80,0.1); border: 1px solid rgba(239,83,80,0.3); border-radius: 8px; font-size: 14px; font-weight: 700; color: #ef5350; margin-left: 12px; }
+
+  /* Exit paths */
+  .exits { display: flex; justify-content: center; gap: 16px; padding: 0 20px 40px; flex-wrap: wrap; }
+  .exit-badge { padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+  .exit-lost { background: rgba(239,83,80,0.12); border: 1px solid rgba(239,83,80,0.3); color: #ef5350; }
+  .exit-hold { background: rgba(255,171,64,0.12); border: 1px solid rgba(255,171,64,0.3); color: #ffab40; }
+  .exit-disq { background: rgba(156,39,176,0.12); border: 1px solid rgba(156,39,176,0.3); color: #ce93d8; }
+  .exit-expand { background: rgba(76,175,80,0.12); border: 1px solid rgba(76,175,80,0.3); color: #81c784; }
+
+  .footer { text-align: center; padding: 20px; color: #555; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>GIX Dark Fiber Sales Process<br class="mobile-br"> — <span>R-O-U-T-E</span> Framework v3.1</h1>
+  <p>Buyer-centric pipeline with milestone-based derisking · 5 stages · 4 gates · 15 milestones</p>
+</div>
+
+<!-- ===== PIPELINE FLOW ===== -->
+<div class="pipeline">
+
+  <!-- LEAD -->
+  <div class="stage-col">
+    <div class="stage-box s-lead">
+      <h3>Lead</h3>
+      <div class="buyer-q">"Who's out there?"</div>
+      <div class="prob">5%</div>
+      <div class="prob-label">confidence</div>
+    </div>
+    <div class="milestones">
+      <div class="milestone"><span class="step-num">1</span> Lead identified — they exist and might need fiber <span class="conf">5%</span></div>
+      <div class="milestone"><span class="step-num">2</span> First response received — they'll talk to us <span class="conf">15%</span></div>
+    </div>
+  </div>
+
+  <div class="arrow-col">
+    <div class="arrow-line"></div>
+    <div class="gate-label">Gate 1</div>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="stage-col">
+    <div class="stage-box s-contact">
+      <h3>Contact</h3>
+      <div class="buyer-q">"Can you help me?"</div>
+      <div class="prob">20%</div>
+      <div class="prob-label">confidence</div>
+    </div>
+    <div class="milestones">
+      <div class="milestone"><span class="step-num">3</span> NDA executed — can share route details <span class="conf">20%</span></div>
+      <div class="milestone"><span class="step-num">4</span> Discovery completed — fit risk eliminated <span class="conf">30%</span></div>
+      <div class="milestone"><span class="step-num">5</span> R-O-U-T-E qualification passed (≥5/6) <span class="conf">40%</span></div>
+    </div>
+  </div>
+
+  <div class="arrow-col">
+    <div class="arrow-line"></div>
+    <div class="gate-label">Gate 2 · R-O-U-T-E</div>
+  </div>
+
+  <!-- PROPOSING -->
+  <div class="stage-col">
+    <div class="stage-box s-proposing">
+      <h3>Proposing</h3>
+      <div class="buyer-q">"What'll it cost?"</div>
+      <div class="prob">50%</div>
+      <div class="prob-label">confidence</div>
+    </div>
+    <div class="milestones">
+      <!-- FIX #8: Added KMZ received for ICB -->
+      <div class="milestone"><span class="step-num">6</span> Route feasibility confirmed — on-net from rate sheet; ICB has Type II carrier + KMZ received <span class="conf">50%</span></div>
+      <div class="milestone"><span class="step-num">7</span> Engineering design complete — fiber count, pricing, margin <span class="conf">55%</span></div>
+      <div class="milestone"><span class="step-num">8</span> Pricing delivered — they know the number <span class="conf">60%</span></div>
+    </div>
+  </div>
+
+  <div class="arrow-col">
+    <div class="arrow-line"></div>
+    <div class="gate-label">Gate 3</div>
+  </div>
+
+  <!-- NEGOTIATING -->
+  <div class="stage-col">
+    <div class="stage-box s-negotiating">
+      <h3>Negotiating</h3>
+      <div class="buyer-q">"Let's paper this"</div>
+      <div class="prob">75%</div>
+      <div class="prob-label">confidence</div>
+    </div>
+    <div class="milestones">
+      <div class="milestone"><span class="step-num">9</span> Pricing accepted in principle <span class="conf">75%</span></div>
+      <!-- FIX #9: Added "both legal teams" -->
+      <div class="milestone"><span class="step-num">10</span> MSA executed — both legal teams signed off <span class="conf">83%</span></div>
+      <div class="milestone"><span class="step-num">11</span> SO signed — scope, timeline, payment locked <span class="conf">90%</span></div>
+    </div>
+  </div>
+
+  <div class="arrow-col">
+    <div class="arrow-line"></div>
+    <div class="gate-label">Gate 4</div>
+  </div>
+
+  <!-- WON / DELIVERY — FIX #5: 95% → 90% per source stage-level definition -->
+  <div class="stage-col">
+    <div class="stage-box s-won">
+      <h3>Won / Delivery</h3>
+      <div class="buyer-q">"Light it up"</div>
+      <div class="prob">90%</div>
+      <div class="prob-label">confidence</div>
+    </div>
+    <div class="milestones">
+      <div class="milestone"><span class="step-num">12</span> Endpoint access authorized (LOA/CFA) <span class="conf">93%</span></div>
+      <div class="milestone"><span class="step-num">13</span> Route ready — construction/splicing complete <span class="conf">95%</span></div>
+      <div class="milestone"><span class="step-num">14</span> Fiber tested — OTDR passed (1310nm + 1550nm) <span class="conf">97%</span></div>
+      <div class="milestone"><span class="step-num">15</span> First payment received <span class="conf">100%</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Exit paths — FIX #15: Added aria-labels -->
+<div class="exits">
+  <div class="exit-badge exit-lost" aria-label="Lost deal with categorized reason">&#10060; Lost — with categorized reason</div>
+  <div class="exit-badge exit-hold" aria-label="Deal on hold with reason and re-engagement date">&#9208; On Hold — reason + re-engage date</div>
+  <div class="exit-badge exit-disq" aria-label="Disqualified from R-O-U-T-E gate">&#128683; Disqualified — fails R-O-U-T-E</div>
+  <div class="exit-badge exit-expand" aria-label="Expansion loop from Revenue back to Contact for upsell">&#128260; Expansion — Revenue → Contact for upsell</div>
+</div>
+
+<!-- ===== R-O-U-T-E FRAMEWORK ===== -->
+<div class="route-section">
+  <h2>The <span>R-O-U-T-E</span> Qualification Framework</h2>
+  <p class="route-subtitle">Gate 2 qualification — must pass ≥5 of 6 criteria · Route Fit is mandatory</p>
+
+  <div class="route-grid">
+    <!-- FIX #13: Added score-badge to each card showing threshold context -->
+    <div class="route-card rc-r">
+      <div class="letter">R</div>
+      <h4>Route Fit <span class="score-badge">MUST PASS</span></h4>
+      <p><strong style="color:#81c784;">Tier 1 — On-Net ✅</strong> Fiber exists on the path today. Standard pricing, fastest cycle.<br>
+      <strong style="color:#ffab40;">Tier 2 — Near-Net / Growth-Aligned ⚠️</strong> On the planned ring or a natural extension. NOT disqualified — but E (Economics) and T (Technical) must both pass at ✅ to justify capex.<br>
+      <strong style="color:#ef5350;">Tier 3 — Off-Net ❌</strong> No overlap, not on growth plan. Auto-disqualify.</p>
+      <div class="kill">Tier 3 = auto-disqualify · Tier 2 = higher bar on E + T</div>
+    </div>
+    <div class="route-card rc-o">
+      <div class="letter">O</div>
+      <h4>Org Readiness <span class="score-badge">1 of 6</span></h4>
+      <p>Can this org actually buy and use dark fiber? Do they have the technical team to light it, or are they a lit-services buyer pretending to want dark?</p>
+      <div class="kill">Kill: No tech capability, no plan to acquire it</div>
+    </div>
+    <div class="route-card rc-u">
+      <div class="letter">U</div>
+      <h4>Urgency / Trigger <span class="score-badge">1 of 6</span></h4>
+      <p>Real project, deadline, or forcing function? Contract expiry, capacity crisis, new build-out, regulatory requirement, executive mandate?</p>
+      <div class="kill">Kill: "Just exploring" — no timeline, no trigger</div>
+    </div>
+    <div class="route-card rc-t">
+      <div class="letter">T</div>
+      <h4>Technical Requirement <span class="score-badge">1 of 6</span></h4>
+      <p>Can you define fiber count, distance, SLA, and hand-off points? Requirements specific enough to price? JPMC eng docs are the benchmark.</p>
+      <div class="kill">Kill: Vague — "we might need some fiber somewhere"</div>
+    </div>
+    <div class="route-card rc-e">
+      <div class="letter">E</div>
+      <h4>Economics <span class="score-badge">1 of 6</span></h4>
+      <p>Deal size worth pursuing? Buyer has budget? LTV aligned with GIX investment? Standard: $900/pair/mo IRU, $1,250/pair/mo Lease, $20K NRC.</p>
+      <div class="kill">Kill: Too small, no budget, no path to budget</div>
+    </div>
+    <div class="route-card rc-plus">
+      <div class="letter">+</div>
+      <h4>Authority & Competition <span class="score-badge">1 of 6</span></h4>
+      <p>Talking to the decision-maker (or a champion with a clear path)? Who else is the buyer evaluating? What's their next-best alternative?</p>
+      <div class="kill">Kill: No access to decision-maker, column-filler</div>
+    </div>
+  </div>
+
+  <div class="scoring-bar">
+    <p>
+      <strong>Pass ≥5 of 6</strong> to advance to Proposing &nbsp;·&nbsp;
+      <span class="mandatory">Route Fit (R) is mandatory</span> — failing it is auto-disqualify<br>
+      Score 3-4 → Nurture track &nbsp;·&nbsp; Score 0-2 → Disqualified
+    </p>
+  </div>
+</div>
+
+<!-- ===== CYCLE TIME ===== -->
+<div class="cycle-section">
+  <h2>Target Cycle Time: 8-10 Weeks</h2>
+
+  <!-- FIX #7: On-net vs ICB distinction + FIX #12: removed unused cycle-labels -->
+  <div class="cycle-bar">
+    <div class="cycle-seg" style="flex: 1; background: #283593;">Lead→Contact<br>1 wk</div>
+    <div class="cycle-seg" style="flex: 2; background: #1565c0;">Contact→R-O-U-T-E<br>2 wk</div>
+    <div class="cycle-seg" style="flex: 1.5; background: #00897b;">R-O-U-T-E→Proposing<br>1 wk on-net<br>2-3 wk ICB</div>
+    <div class="cycle-seg" style="flex: 2; background: #f57c00;">Proposing→Negotiating<br>2 wk</div>
+    <div class="cycle-seg" style="flex: 1; background: #e65100;">Negotiating→Won<br>1 wk</div>
+    <div class="cycle-seg" style="flex: 2; background: #2e7d32;">Won→Revenue<br>3 wk</div>
+  </div>
+
+  <div class="target-row">
+    <span class="badge">Target: 8-10 weeks</span>
+    <span class="vs">Current: 6+ months</span>
+  </div>
+</div>
+
+<div class="footer">
+  GIX Sales Process v3.1 — Based on "GIX Sales Funnel — First Principles Teardown" · SpaceX 5-Step Algorithm applied to dark fiber sales · Updated March 2026
+</div>
+
+</body>
+</html>
