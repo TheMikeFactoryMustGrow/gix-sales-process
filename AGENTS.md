@@ -36,3 +36,12 @@ then append `<UTC ISO-8601 stamp> - <model> - <author>`, a blank line, a one-par
 `{"event": "logged", "entry_stamp": "<stamp>", "model": "…", "author": "…", "body": "…", "ts": "<stamp>", "repo_root": "<abs git root>"}`
 — string values JSON-escaped (quotes, backslashes, newlines), or the line silently drops from history views.
 <!-- agent-papercuts:end -->
+
+## Time standard
+
+UrbIN global time standard (approved by Mike Lingle 2026-12-28):
+
+1. Store and transmit instants in UTC (ISO-8601 `Z`).
+2. Plain `YYYY-MM-DD` civil dates for business calendar days.
+3. Name the time zone explicitly in every SQL bucket.
+4. Convert to local time only at the UI edge; monotonic clocks for durations; inject fixed clocks in tests.
